@@ -1,0 +1,28 @@
+services: #Los servicios que vamos a usar
+  db: #Contenedor 1
+    image: postgres:15
+    container_name: postgres_db
+    restart: always
+    environment: #Credenciales que vamos a usar en la db
+      POSTGRES_USER: usuario
+      POSTGRES_PASSWORD: 181007
+      POSTGRES_DB: docker_test
+    ports:
+      - "5432:5432"
+    volumes: #Guarda los datos asi borremos el contenedor (persistencia)
+      - postgres_data:/var/lib/postgresql/data
+
+  app: #Contenedor 2
+    build: . #Crea su propia imagen (Está en dockerfile)
+    container_name: python_app
+    depends_on:
+      - db
+    environment: #Credenciales para conectarse a la db en app
+      DB_HOST: db
+      DB_NAME: docker_test
+      DB_USER: usuario
+      DB_PASSWORD: 181007
+    command: python app.py
+
+volumes:
+  postgres_data:
